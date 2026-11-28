@@ -170,7 +170,9 @@ public class Mailer(IOptions<AppOptions> options, IHostEnvironment env, ILogger<
 
     public void Send(string to, string subject, string body)
     {
-        if (!string.IsNullOrWhiteSpace(to)) _queue.Writer.TryWrite(new Mail(to.Trim(), subject, body));
+        // Više adresa odvaja se zarezom ili točka-zarezom (npr. HostEmail za dvije osobe).
+        foreach (var one in (to ?? "").Split([',', ';'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            _queue.Writer.TryWrite(new Mail(one, subject, body));
     }
 
     protected override async Task ExecuteAsync(CancellationToken ct)

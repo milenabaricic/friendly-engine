@@ -11,6 +11,7 @@ if (!builder.Environment.IsDevelopment())
 {
     builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: false);
     builder.Configuration.AddEnvironmentVariables();
+    builder.Configuration.AddCommandLine(args); // argumenti pri pokretanju imaju zadnju riječ
 }
 
 builder.Services.Configure<AppOptions>(builder.Configuration.GetSection("Apartman"));

@@ -9,7 +9,7 @@ Stvarni podaci idu u `appsettings.Local.json` (odjeljak `Apartman`), koji nije u
 | Postavka | Čemu služi |
 | --- | --- |
 | `Iban`, `Recipient` | Račun i primatelj za akontaciju. Dok su prazni, online rezervacije su isključene. |
-| `HostEmail` | Adresa na koju domaćica dobiva obavijesti o novim i isteklim rezervacijama. |
+| `HostEmail` | Adresa na koju domaćica dobiva obavijesti o novim i isteklim rezervacijama. Više adresa odvojite zarezom. |
 | `AdminPassword` | Lozinka za `/admin` (korisničko ime je `AdminUser`, zadano `admin`). Dok je prazna, administracija ne radi. |
 | `PublicUrl` | Javna adresa stranice, npr. `https://apartman-cicak.hr`. Koristi se za poveznice u e-porukama. |
 | `Smtp` | Poslužitelj za slanje e-pošte (`Host`, `Port`, `User`, `Password`, `From`). Dok je `Host` prazan, poruke se ne šalju nego spremaju u `Data/outbox`. |
