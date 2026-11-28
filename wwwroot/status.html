@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Status rezervacije · Apartman Čičak</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+<style>
+:root { --bg:#f2f5f4; --surface:#fff; --ink:#0f2a33; --muted:#56696f; --line:#d3dcdb; --sea:#14607a; --sun:#b85a0e; --ok:#1c7a4a; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0b1c23; --surface:#132a33; --ink:#e8f0ef; --muted:#9cb0b5; --line:#29444e; --sea:#74c6de; --sun:#f6ab5e; --ok:#6fd49e; color-scheme: dark; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 "Instrument Sans", "Helvetica Neue", Arial, sans-serif; }
+main { max-width: 620px; margin: 0 auto; padding: 48px 20px; }
+a { color: var(--sea); }
+h1 { font-family: "Bricolage Grotesque", "Arial Narrow", Arial, sans-serif; font-stretch: 80%; font-weight: 800; font-size: clamp(36px, 8vw, 54px); line-height: 1; letter-spacing: -0.02em; margin: 8px 0 20px; text-wrap: balance; }
+.place { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 22px; }
+.pill { display: inline-block; font-weight: 700; padding: 4px 12px; border-radius: 999px; border: 2px solid currentColor; margin-bottom: 14px; }
+.pending { color: var(--sun); } .confirmed { color: var(--ok); } .closed { color: var(--muted); }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 20px; margin: 16px 0 0; font-variant-numeric: tabular-nums; }
+dt { color: var(--muted); } dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+h2 { font-size: 15px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 24px 0 0; }
+p { margin: 14px 0 0; }
+</style>
+</head>
+<body>
+<main>
+  <div class="place">Apartman Čičak</div>
+  <h1 id="title">Status rezervacije</h1>
+  <div class="card" id="card"><p style="margin:0" id="lead">Učitavam…</p></div>
+  <p><a href="./">Natrag na stranicu apartmana</a> · Domaćica Milena Baričić, 095 554 9139</p>
+</main>
+<script>
+(function () {
+  var GEN = ['siječnja', 'veljače', 'ožujka', 'travnja', 'svibnja', 'lipnja', 'srpnja', 'kolovoza', 'rujna', 'listopada', 'studenoga', 'prosinca'];
+  function nice(k) { var p = k.split('-'); return (+p[2]) + '. ' + GEN[+p[1] - 1] + ' ' + p[0] + '.'; }
+  var card = document.getElementById('card'), lead = document.getElementById('lead');
+  var code = (new URLSearchParams(location.search).get('kod') || '').trim().toUpperCase();
+  if (!/^[A-Z0-9]{8}$/.test(code)) { lead.textContent = 'Poveznica nije ispravna. Otvorite poveznicu iz e-maila s potvrdom rezervacije.'; return; }
+
+  function el(tag, text, cls) { var e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; }
+  function list(rows) { var dl = document.createElement('dl'); rows.forEach(function (r) { dl.appendChild(el('dt', r[0])); dl.appendChild(el('dd', r[1])); }); return dl; }
+
+  fetch('api/reservations/' + encodeURIComponent(code), { cache: 'no-store' })
+    .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, data: j }; }); })
+    .then(function (res) {
+      if (!res.ok) { lead.textContent = res.data.error || 'Rezervacija nije pronađena.'; return; }
+      var r = res.data;
+      var S = {
+        pending: ['Čeka uplatu akontacije', 'pending', 'Termin čuvamo za vas do roka uplate. Rezervacija je potvrđena kad akontacija stigne.'],
+        confirmed: ['Potvrđena', 'confirmed', 'Akontacija je stigla i termin je vaš. Vidimo se!'],
+        expired: ['Istekla', 'closed', 'Akontacija nije stigla do roka, pa je termin ponovno slobodan. Ako ste uplatu poslali, nazovite domaćicu.'],
+        cancelled: ['Otkazana', 'closed', 'Ova rezervacija je otkazana.']
+      }[r.status];
+      document.getElementById('title').textContent = 'Rezervacija ' + r.code;
+      card.textContent = '';
+      card.appendChild(el('div', S[0], 'pill ' + S[1]));
+      card.appendChild(el('div', S[2]));
+      card.appendChild(list([
+        ['Dolazak', nice(r.arrival)], ['Odlazak', nice(r.departure)], ['Noćenja', String(r.nights)],
+        ['Ukupno', r.total + ' €'], ['Akontacija', r.deposit + ' €'], ['Ostatak pri dolasku', (r.total - r.deposit) + ' €']
+      ]));
+      if (r.status === 'pending') {
+        card.appendChild(el('h2', 'Podaci za uplatu'));
+        card.appendChild(list([['Iznos', r.deposit + ' €'], ['Primatelj', r.recipient], ['IBAN', r.iban], ['Opis plaćanja', r.description], ['Rok uplate', r.payBy]]));
+      }
+    })
+    .catch(function () { lead.textContent = 'Status se trenutno ne može učitati. Pokušajte ponovno za nekoliko minuta.'; });
+})();
+</script>
+</body>
+</html>

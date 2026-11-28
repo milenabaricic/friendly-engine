@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apartman Čičak</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+<style>
+/* Layout: sunset photo as the opener, then one quiet column (max 1120px);
+   the four-month season board is the single loud element. */
+:root {
+  --bg: #f2f5f4;
+  --surface: #ffffff;
+  --ink: #0f2a33;
+  --muted: #56696f;
+  --line: #d3dcdb;
+  --sea: #14607a;
+  --sea-ink: #ffffff;
+  --sun: #b85a0e;
+  --sun-soft: #fbe6cf;
+  --display: "Bricolage Grotesque", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --body: "Instrument Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b1c23;
+    --surface: #132a33;
+    --ink: #e8f0ef;
+    --muted: #9cb0b5;
+    --line: #29444e;
+    --sea: #74c6de;
+    --sea-ink: #06222c;
+    --sun: #f6ab5e;
+    --sun-soft: #3a2a17;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b1c23;
+  --surface: #132a33;
+  --ink: #e8f0ef;
+  --muted: #9cb0b5;
+  --line: #29444e;
+  --sea: #74c6de;
+  --sea-ink: #06222c;
+  --sun: #f6ab5e;
+  --sun-soft: #3a2a17;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 17px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+img { max-width: 100%; display: block; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; line-height: 1.02; letter-spacing: -0.02em; }
+p { margin: 0; }
+a { color: var(--sea); }
+:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+section { padding: 64px 0 0; }
+h2 { font-size: clamp(30px, 4.6vw, 46px); font-weight: 700; font-stretch: 85%; }
+.lede { color: var(--muted); max-width: 60ch; margin-top: 12px; }
+
+/* Hero */
+.hero { position: relative; max-width: 1240px; margin: 0 auto; color: #fff; }
+.hero img { width: 100%; height: clamp(420px, 56vw, 660px); object-fit: cover; object-position: 50% 40%; }
+.hero::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(8,24,32,.30) 0%, rgba(8,24,32,0) 30%, rgba(8,24,32,.25) 52%, rgba(8,24,32,.86) 100%);
+}
+.hero-text { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; padding: 0 clamp(20px, 5vw, 60px) clamp(24px, 4vw, 48px); }
+.place { font-weight: 600; letter-spacing: .14em; text-transform: uppercase; font-size: 13px; }
+.hero h1 { font-size: clamp(54px, 11.5vw, 148px); font-weight: 800; font-stretch: 75%; letter-spacing: -0.035em; line-height: .88; margin: 8px 0 16px -0.04em; }
+.hero p.sub { max-width: 46ch; font-size: clamp(16px, 1.7vw, 20px); line-height: 1.4; }
+.hero .cta { display: inline-block; margin-top: 20px; background: #fff; color: #0f2a33; text-decoration: none; font-weight: 600; padding: 12px 20px; border-radius: 999px; }
+.hero .cta:hover { background: #fbe6cf; }
+
+/* Facts */
+.facts { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); margin: 0; padding: 0; }
+.facts div { padding: 26px 16px 24px 0; }
+.facts div + div { padding-left: 20px; border-left: 1px solid var(--line); }
+.facts dt { font-family: var(--display); font-weight: 700; font-stretch: 80%; font-size: clamp(30px, 4.4vw, 50px); line-height: 1; letter-spacing: -0.02em; }
+.facts dd { margin: 6px 0 0; color: var(--muted); font-size: 15px; }
+
+/* About */
+.about { display: grid; grid-template-columns: 1.15fr 1fr; gap: 56px; align-items: start; }
+.about p + p { margin-top: 14px; }
+.about .text p { max-width: 58ch; }
+.about .text h2 { margin-bottom: 18px; }
+.amen { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }
+.amen li { padding: 11px 0; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 16px; }
+.amen span { color: var(--muted); text-align: right; font-size: 15px; }
+h3.small { font-family: var(--body); font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin-bottom: 12px; line-height: 1.3; }
+
+/* Gallery */
+.gal-head { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+.gal-nav { display: flex; gap: 8px; }
+.gal-nav button { width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: 20px; cursor: pointer; }
+.gal-nav button:hover { border-color: var(--ink); }
+.strip { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 20px 14px; scroll-padding: 0 20px; max-width: 1240px; margin: 0 auto; }
+.strip figure { margin: 0; flex: none; scroll-snap-align: start; min-width: 0; }
+.strip img { height: clamp(250px, 44vw, 460px); width: auto; max-width: none; border-radius: 4px; background: var(--line); }
+.strip figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
+
+/* Season board */
+.board { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; margin-top: 28px; }
+.months { display: grid; grid-template-columns: repeat(4, 1fr); }
+.month { padding: 20px 18px 22px; min-width: 0; }
+.month + .month { border-left: 1px solid var(--line); }
+.month-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 14px; }
+.month-head h3 { font-size: 26px; font-weight: 700; font-stretch: 85%; }
+.price { font-weight: 600; color: var(--sun); font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 15px; }
+.grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+.dow { font-size: 11px; color: var(--muted); text-align: center; padding-bottom: 4px; font-weight: 600; }
+.day {
+  aspect-ratio: 1; min-width: 0; padding: 0; border: 1px solid transparent; border-radius: 4px;
+  background: transparent; color: var(--ink); font: inherit; font-size: 14px; font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.day:hover { border-color: var(--ink); }
+.day.booked {
+  color: var(--muted); text-decoration: line-through;
+  background: repeating-linear-gradient(135deg, var(--line) 0 3px, transparent 3px 7px);
+}
+.day.past { opacity: .35; cursor: default; }
+.day.past:hover { border-color: transparent; }
+.day.in { background: color-mix(in srgb, var(--sea) 18%, transparent); border-radius: 0; }
+.day.end { background: var(--sea); color: var(--sea-ink); font-weight: 700; text-decoration: none; }
+.day.anchor { outline: 3px solid var(--sun); outline-offset: -1px; }
+.board-foot { border-top: 1px solid var(--line); padding: 18px; display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: center; justify-content: space-between; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+.sw { width: 18px; height: 18px; border-radius: 4px; border: 1px solid var(--line); display: inline-block; }
+.sw.b { background: repeating-linear-gradient(135deg, var(--line) 0 3px, transparent 3px 7px); }
+.sw.s { background: var(--sea); border-color: var(--sea); }
+.stay { display: grid; grid-template-columns: 1fr auto; gap: 16px 28px; align-items: center; background: var(--sun-soft); border-radius: 6px; padding: 20px 22px; margin-top: 16px; }
+.stay .msg { font-size: 18px; }
+.stay .msg strong { font-family: var(--display); font-size: 26px; font-stretch: 85%; }
+.stay .hint { color: var(--muted); font-size: 15px; margin-top: 4px; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.btn { font: inherit; font-weight: 600; border-radius: 999px; padding: 11px 18px; border: 1px solid var(--ink); background: var(--ink); color: var(--bg); cursor: pointer; }
+.btn.ghost { background: transparent; color: var(--ink); }
+.btn:disabled { opacity: .4; cursor: default; }
+.owner { margin-top: 14px; font-size: 14px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+.owner .btn { padding: 8px 14px; font-size: 14px; }
+[hidden] { display: none !important; }
+
+.book, .done { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 22px; margin-top: 16px; }
+.book h3, .done h3 { font-size: 26px; font-weight: 700; font-stretch: 85%; margin-bottom: 16px; }
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; }
+.fields label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; min-width: 0; }
+.fields .wide { grid-column: 1 / -1; }
+.fields input, .fields select, .fields textarea { font: inherit; font-weight: 400; font-size: 16px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 10px 12px; width: 100%; }
+.fields input:focus, .fields select:focus, .fields textarea:focus { border-color: var(--sea); }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.terms { color: var(--muted); font-size: 14px; margin: 16px 0; max-width: 70ch; }
+.err { color: var(--sun); font-weight: 600; margin-top: 12px; }
+.done { border-color: var(--sea); border-width: 2px; }
+.done dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 20px; margin: 16px 0; font-variant-numeric: tabular-nums; }
+.done dt { color: var(--muted); }
+.done dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.done p + p { margin-top: 10px; }
+.contact { display: grid; grid-template-columns: 1.15fr 1fr; gap: 56px; align-items: start; }
+.host { border-top: 2px solid var(--ink); padding-top: 16px; }
+.host-name { font-size: 18px; }
+.host-tel { display: inline-block; font-family: var(--display); font-weight: 800; font-stretch: 80%; font-size: clamp(38px, 6vw, 60px); letter-spacing: -0.02em; line-height: 1.05; color: var(--ink); text-decoration: none; font-variant-numeric: tabular-nums; margin: 4px 0; }
+.host-tel:hover { color: var(--sea); }
+.host-intl { color: var(--muted); font-size: 15px; }
+
+/* Location */
+.loc { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
+.loc img { border-radius: 4px; width: 100%; height: 100%; max-height: 420px; object-fit: cover; }
+address { font-style: normal; font-family: var(--display); font-size: clamp(24px, 3vw, 32px); font-stretch: 85%; font-weight: 600; line-height: 1.15; margin: 18px 0; }
+footer { margin-top: 72px; border-top: 1px solid var(--line); padding: 24px 0 40px; color: var(--muted); font-size: 14px; }
+
+@media (max-width: 900px) {
+  .months { grid-template-columns: repeat(2, 1fr); }
+  .month:nth-child(3) { border-left: 0; }
+  .month:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .about, .loc, .contact { grid-template-columns: 1fr; gap: 32px; }
+}
+@media (max-width: 560px) {
+  body { font-size: 16px; }
+  section { padding-top: 48px; }
+  .months { grid-template-columns: 1fr; }
+  .month + .month { border-left: 0; border-top: 1px solid var(--line); }
+  .facts { grid-template-columns: repeat(2, 1fr); }
+  .facts div:nth-child(3) { padding-left: 0; border-left: 0; }
+  .facts div:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .stay, .fields { grid-template-columns: 1fr; }
+  .day { font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <img src="img/pogled.jpg" width="1371" height="786" alt="Zalazak sunca nad morem i crvenim krovovima Sv. Filipa i Jakova">
+  <div class="hero-text">
+    <div class="place">Sv. Filip i Jakov · Dalmacija</div>
+    <h1>Apartman Čičak</h1>
+    <p class="sub">Komforan apartman od 64 m² za četiri osobe. Do mora se pješači 300 metara, a auto ostaje na osiguranom parkingu.</p>
+    <a class="cta" href="#kalendar">Provjerite slobodne termine</a>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+  <dl class="facts">
+    <div><dt>64 m²</dt><dd>površina apartmana</dd></div>
+    <div><dt>4 osobe</dt><dd>u dva bračna kreveta</dd></div>
+    <div><dt>2 sobe</dt><dd>odvojene spavaće sobe</dd></div>
+    <div><dt>300 m</dt><dd>pješice do mora</dd></div>
+  </dl>
+
+  <section class="about" id="apartman">
+    <div class="text">
+      <h2>Prostrano, mirno i blizu mora</h2>
+      <p>Apartman Čičak nalazi se u Sv. Filipu i Jakovu, na adresi Rogovske opatije 2. Na 64 m² smjestit će se četiri osobe: dvije spavaće sobe imaju svaka svoj bračni krevet, a dan se provodi u velikom dnevnom boravku koji je povezan s blagovaonicom i kuhinjom.</p>
+      <p>Kuhinja je potpuno opremljena, s perilicom suđa, pa se može kuhati kao kod kuće. Za dulji boravak tu su perilica i sušilica rublja. Apartman je klimatiziran i ima Wi-Fi.</p>
+      <p>Gostima je na raspolaganju i roštilj u sklopu smještaja. Parking je osiguran, a do mora je 300 metara hoda.</p>
+    </div>
+    <div>
+      <h3 class="small">Oprema</h3>
+      <ul class="amen">
+        <li>Klima uređaj</li>
+        <li>Wi-Fi</li>
+        <li>Parking <span>osiguran</span></li>
+        <li>Kuhinja <span>potpuno opremljena</span></li>
+        <li>Perilica suđa</li>
+        <li>Perilica rublja</li>
+        <li>Sušilica rublja</li>
+        <li>Roštilj <span>na raspolaganju gostima</span></li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<section id="galerija">
+  <div class="wrap gal-head">
+    <h2>Pogledajte apartman</h2>
+    <div class="gal-nav">
+      <button type="button" id="gal-prev" aria-label="Prethodne fotografije">←</button>
+      <button type="button" id="gal-next" aria-label="Sljedeće fotografije">→</button>
+    </div>
+  </div>
+  <div class="strip" id="strip" tabindex="0" aria-label="Fotografije apartmana">
+    <figure><img src="img/dnevni-boravak.jpg" width="1400" height="1050" loading="lazy" alt="Dnevni boravak s kutnom garniturom"><figcaption>Dnevni boravak s kutnom garniturom</figcaption></figure>
+    <figure><img src="img/dnevni-boravak-tv.jpg" width="1400" height="1050" loading="lazy" alt="Dnevni boravak s TV-om"><figcaption>Dnevni boravak s TV-om</figcaption></figure>
+    <figure><img src="img/kuhinja-blagovaonica.jpg" width="1400" height="1050" loading="lazy" alt="Kuhinja i blagovaonica"><figcaption>Kuhinja i blagovaonica</figcaption></figure>
+    <figure><img src="img/kuhinja.jpg" width="1400" height="1050" loading="lazy" alt="Potpuno opremljena kuhinja"><figcaption>Potpuno opremljena kuhinja</figcaption></figure>
+    <figure><img src="img/blagovaonica.jpg" width="1400" height="1400" loading="lazy" alt="Blagovaonica"><figcaption>Blagovaonica</figcaption></figure>
+    <figure><img src="img/soba-1.jpg" width="1400" height="1050" loading="lazy" alt="Prva spavaća soba"><figcaption>Prva spavaća soba</figcaption></figure>
+    <figure><img src="img/soba-1-ormar.jpg" width="1050" height="1400" loading="lazy" alt="Prva spavaća soba, ormar"><figcaption>Prva spavaća soba, ormar</figcaption></figure>
+    <figure><img src="img/soba-2.jpg" width="1400" height="1050" loading="lazy" alt="Druga spavaća soba"><figcaption>Druga spavaća soba</figcaption></figure>
+    <figure><img src="img/soba-2-ormar.jpg" width="1400" height="1050" loading="lazy" alt="Druga spavaća soba, ormar"><figcaption>Druga spavaća soba, ormar</figcaption></figure>
+    <figure><img src="img/kupaonica.jpg" width="1400" height="1050" loading="lazy" alt="Kupaonica"><figcaption>Kupaonica</figcaption></figure>
+    <figure><img src="img/kupaonica-perilica.jpg" width="1050" height="1400" loading="lazy" alt="Kupaonica s perilicom i sušilicom rublja"><figcaption>Kupaonica s perilicom i sušilicom rublja</figcaption></figure>
+    <figure><img src="img/hodnik.jpg" width="1050" height="1400" loading="lazy" alt="Hodnik"><figcaption>Hodnik</figcaption></figure>
+  </div>
+</section>
+
+<div class="wrap">
+  <section id="kalendar">
+    <h2>Cijene i slobodni termini</h2>
+    <p class="lede">Sezona <span id="year-label"></span>. Cijena je po noćenju za cijeli apartman. Kliknite dan dolaska pa dan odlaska, upišite podatke i termin je rezerviran. Rezervacija je potvrđena kad uplatite akontaciju u iznosu jednog noćenja.</p>
+
+    <div class="board">
+      <div class="months" id="months"></div>
+      <div class="board-foot">
+        <div class="legend">
+          <span><i class="sw"></i>slobodno</span>
+          <span><i class="sw b"></i>zauzeto</span>
+          <span><i class="sw s"></i>vaš odabir</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="stay">
+      <div aria-live="polite">
+        <div class="msg" id="stay-msg">Odaberite dan dolaska.</div>
+        <div class="hint" id="stay-hint">Akontacija je iznos jednog noćenja, ostatak se plaća pri dolasku.</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn ghost" id="clear" disabled>Poništi odabir</button>
+      </div>
+    </div>
+
+    <form class="book" id="book" hidden novalidate>
+      <h3>Vaši podaci</h3>
+      <div class="fields">
+        <label for="f-name">Ime i prezime<input id="f-name" name="name" type="text" autocomplete="name" maxlength="100" required></label>
+        <label for="f-email">E-mail<input id="f-email" name="email" type="email" autocomplete="email" maxlength="150" required></label>
+        <label for="f-phone">Mobitel<input id="f-phone" name="phone" type="tel" autocomplete="tel" maxlength="30" required></label>
+        <label for="f-guests">Broj osoba<select id="f-guests" name="guests"></select></label>
+        <label for="f-note" class="wide">Napomena (nije obavezno)<textarea id="f-note" name="note" rows="3" maxlength="1000"></textarea></label>
+        <label for="f-website" class="hp" aria-hidden="true">Web<input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off"></label>
+      </div>
+      <p class="terms" id="terms"></p>
+      <div class="actions">
+        <button type="submit" class="btn" id="send">Rezerviraj termin</button>
+      </div>
+      <p class="err" id="form-err" role="alert" hidden></p>
+    </form>
+
+    <div class="done" id="done" hidden tabindex="-1">
+      <h3 id="done-title"></h3>
+      <p id="done-lead"></p>
+      <dl id="done-list"></dl>
+      <p id="done-foot"></p>
+      <p><a id="done-link" href="#">Provjerite status rezervacije</a></p>
+    </div>
+  </section>
+
+  <section class="contact" id="kontakt">
+    <div>
+      <h2>Rezervacije i upiti</h2>
+      <p class="lede">Termin rezervirate sami u kalendaru. Za pitanja prije rezervacije ili dogovor oko dolaska nazovite domaćicu.</p>
+    </div>
+    <div class="host">
+      <h3 class="small">Domaćica</h3>
+      <div class="host-name">Milena Baričić</div>
+      <a class="host-tel" href="tel:+385955549139">095 554 9139</a>
+      <div class="host-intl">Iz inozemstva: +385 95 554 9139</div>
+    </div>
+  </section>
+
+  <section class="loc" id="lokacija">
+    <div>
+      <h2>Gdje smo</h2>
+      <address>Rogovske opatije 2<br>Sv. Filip i Jakov</address>
+      <p class="lede" style="margin-top:0">Do mora je 300 metara pješice. Parkirno mjesto čeka vas uz kuću, u hladu odrine.</p>
+      <p style="margin-top:18px"><a href="https://www.google.com/maps/search/?api=1&query=Rogovske+opatije+2%2C+Sveti+Filip+i+Jakov">Otvori adresu na karti</a></p>
+    </div>
+    <img src="img/parking.jpg" width="787" height="1400" loading="lazy" alt="Popločeni prilaz i parking u hladu vinove loze">
+  </section>
+
+  <footer>Apartman Čičak · Rogovske opatije 2, Sv. Filip i Jakov · Milena Baričić, 095 554 9139</footer>
+</div>
+</main>
+
+<script>
+(function () {
+  var MONTHS = { 1: ['Siječanj', 'siječnja'], 2: ['Veljača', 'veljače'], 3: ['Ožujak', 'ožujka'], 4: ['Travanj', 'travnja'], 5: ['Svibanj', 'svibnja'], 6: ['Lipanj', 'lipnja'], 7: ['Srpanj', 'srpnja'], 8: ['Kolovoz', 'kolovoza'], 9: ['Rujan', 'rujna'], 10: ['Listopad', 'listopada'], 11: ['Studeni', 'studenoga'], 12: ['Prosinac', 'prosinca'] };
+  var DOW = ['P', 'U', 'S', 'Č', 'P', 'S', 'N'];
+  var info = null, YEAR = 0, SEASON = [], byMonth = {}, booked = new Set(), firstDay = '';
+  var selA = null, selB = null;
+
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function key(y, m, d) { return y + '-' + pad(m) + '-' + pad(d); }
+  function parts(k) { var p = k.split('-'); return { y: +p[0], m: +p[1], d: +p[2] }; }
+  function next(k) { var p = parts(k); var dt = new Date(p.y, p.m - 1, p.d + 1); return key(dt.getFullYear(), dt.getMonth() + 1, dt.getDate()); }
+  function nice(k) { var p = parts(k); return p.d + '. ' + MONTHS[p.m][1]; }
+  // Noćenja boravka: dan dolaska uključen, dan odlaska nije.
+  function nights(a, b) { var out = []; for (var k = a; k < b; k = next(k)) out.push(k); return out; }
+  function total(a, b) { return nights(a, b).reduce(function (s, k) { return s + byMonth[parts(k).m].price; }, 0); }
+  function nocenja(n) { return (n % 10 === 1 && n % 100 !== 11) ? 'noćenje' : 'noćenja'; }
+  function $(id) { return document.getElementById(id); }
+
+  var monthsEl = $('months'), msg = $('stay-msg'), hint = $('stay-hint'), clearBtn = $('clear');
+  var form = $('book'), err = $('form-err'), sendBtn = $('send'), done = $('done');
+  var DEFAULT_HINT = hint.textContent;
+
+  function apply(d) {
+    info = d; YEAR = d.year; firstDay = d.firstArrival; booked = new Set(d.booked);
+    SEASON = d.months.map(function (m) { return { m: m.month, name: MONTHS[m.month][0], price: m.price }; });
+    byMonth = {}; SEASON.forEach(function (s) { byMonth[s.m] = s; });
+    $('year-label').textContent = YEAR + '.';
+  }
+  function load() {
+    return fetch('api/availability', { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+      .then(apply);
+  }
+
+  function build() {
+    monthsEl.textContent = '';
+    SEASON.forEach(function (s) {
+      var box = document.createElement('div'); box.className = 'month';
+      var head = document.createElement('div'); head.className = 'month-head';
+      var h = document.createElement('h3'); h.textContent = s.name;
+      var p = document.createElement('span'); p.className = 'price'; p.textContent = s.price + ' € / noć';
+      head.appendChild(h); head.appendChild(p); box.appendChild(head);
+      var grid = document.createElement('div'); grid.className = 'grid';
+      DOW.forEach(function (d) { var c = document.createElement('div'); c.className = 'dow'; c.textContent = d; c.setAttribute('aria-hidden', 'true'); grid.appendChild(c); });
+      var first = (new Date(YEAR, s.m - 1, 1).getDay() + 6) % 7;
+      for (var i = 0; i < first; i++) grid.appendChild(document.createElement('div'));
+      var count = new Date(YEAR, s.m, 0).getDate();
+      for (var d = 1; d <= count; d++) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'day';
+        b.dataset.k = key(YEAR, s.m, d); b.textContent = d; grid.appendChild(b);
+      }
+      box.appendChild(grid); monthsEl.appendChild(box);
+    });
+  }
+
+  function paint() {
+    monthsEl.querySelectorAll('.day').forEach(function (b) {
+      var k = b.dataset.k, isB = booked.has(k), past = k < firstDay;
+      var end = k === selA || k === selB;
+      var inside = selA && selB && k > selA && k < selB;
+      b.className = 'day' + (isB && !end ? ' booked' : '') + (past ? ' past' : '') + (end ? ' end' : '') + (inside ? ' in' : '');
+      b.setAttribute('aria-label', nice(k) + ' ' + YEAR + '., ' + (isB ? 'zauzeto' : past ? 'nije dostupno' : 'slobodno') + (end ? ', odabrano' : ''));
+    });
+  }
+
+  function say(main, sub) { msg.textContent = main; hint.textContent = sub || DEFAULT_HINT; }
+
+  function summary() {
+    clearBtn.disabled = !selA;
+    var ready = !!(selA && selB) && info.bookingEnabled;
+    form.hidden = !ready;
+    if (!selA) return say('Odaberite dan dolaska.');
+    if (!selB) return say('Dolazak ' + nice(selA) + '. Sada odaberite dan odlaska.');
+    var n = nights(selA, selB).length, deposit = byMonth[parts(selA).m].price;
+    msg.textContent = '';
+    msg.appendChild(document.createTextNode(nice(selA) + ' – ' + nice(selB) + ' ' + YEAR + '. · ' + n + ' ' + nocenja(n) + ' · '));
+    var st = document.createElement('strong'); st.textContent = total(selA, selB) + ' €'; msg.appendChild(st);
+    hint.textContent = info.bookingEnabled
+      ? 'Termin je slobodan. Akontacija ' + deposit + ' €, ostatak ' + (total(selA, selB) - deposit) + ' € pri dolasku.'
+      : 'Termin je slobodan. Za rezervaciju nazovite domaćicu.';
+    $('terms').textContent = 'Slanjem rezervirate termin i čuvamo ga ' + info.payDays + ' dana. Rezervacija je potvrđena kad uplatite akontaciju od ' + deposit + ' €; podatke za uplatu dobit ćete odmah i e-mailom. Vaše podatke koristimo samo za ovu rezervaciju.';
+  }
+
+  function pick(k) {
+    if (k < firstDay) return;
+    done.hidden = true; err.hidden = true;
+    if (selA && !selB && k > selA) {
+      if (nights(selA, k).some(function (n) { return booked.has(n); })) {
+        say('Između ' + nice(selA) + ' i ' + nice(k) + ' ima zauzetih dana.', 'Odaberite raniji odlazak ili drugi dan dolaska.');
+        return;
+      }
+      selB = k;
+    } else {
+      if (booked.has(k)) { say(nice(k) + ' je zauzet.', 'Odaberite slobodan dan za dolazak.'); return; }
+      selA = k; selB = null;
+    }
+    summary(); paint();
+  }
+
+  monthsEl.addEventListener('click', function (e) { var b = e.target.closest('.day'); if (b) pick(b.dataset.k); });
+  clearBtn.addEventListener('click', function () { selA = selB = null; summary(); paint(); });
+
+  function fail(text) { err.textContent = text; err.hidden = false; sendBtn.disabled = false; sendBtn.textContent = 'Rezerviraj termin'; }
+
+  function row(dl, label, value) {
+    var dt = document.createElement('dt'); dt.textContent = label;
+    var dd = document.createElement('dd'); dd.textContent = value;
+    dl.appendChild(dt); dl.appendChild(dd);
+  }
+
+  function showDone(r) {
+    $('done-title').textContent = 'Rezervacija ' + r.code + ' je zaprimljena';
+    $('done-lead').textContent = 'Termin čuvamo za vas. Da bi rezervacija bila potvrđena, uplatite akontaciju do roka:';
+    var dl = $('done-list'); dl.textContent = '';
+    row(dl, 'Termin', nice(r.arrival) + ' – ' + nice(r.departure) + ' ' + YEAR + '. (' + r.nights + ' ' + nocenja(r.nights) + ')');
+    row(dl, 'Ukupno', r.total + ' €');
+    row(dl, 'Akontacija', r.deposit + ' €');
+    row(dl, 'Primatelj', r.recipient);
+    row(dl, 'IBAN', r.iban);
+    row(dl, 'Opis plaćanja', r.description);
+    row(dl, 'Rok uplate', r.payBy);
+    $('done-foot').textContent = 'Iste podatke poslali smo vam e-mailom. Kad uplata stigne, dobit ćete potvrdu rezervacije.';
+    $('done-link').href = 'status.html?kod=' + encodeURIComponent(r.code);
+    done.hidden = false; done.focus(); done.scrollIntoView({ block: 'center' });
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    err.hidden = true;
+    var body = {
+      arrival: selA, departure: selB,
+      name: $('f-name').value.trim(), email: $('f-email').value.trim(), phone: $('f-phone').value.trim(),
+      guests: +$('f-guests').value, note: $('f-note').value.trim(), website: $('f-website').value
+    };
+    if (body.name.length < 3) return fail('Upišite ime i prezime.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email)) return fail('Upišite ispravnu e-mail adresu.');
+    if (body.phone.length < 6) return fail('Upišite broj mobitela.');
+    sendBtn.disabled = true; sendBtn.textContent = 'Šaljem…';
+    fetch('api/reservations', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, status: r.status, data: j }; }); })
+      .then(function (res) {
+        if (!res.ok) {
+          fail(res.data.error || (res.status === 429 ? 'Previše pokušaja. Pokušajte ponovno kasnije ili nazovite domaćicu.' : 'Rezervacija nije uspjela. Pokušajte ponovno ili nazovite domaćicu.'));
+          if (res.status === 409) load().then(function () { selA = selB = null; paint(); summary(); });
+          return;
+        }
+        sendBtn.disabled = false; sendBtn.textContent = 'Rezerviraj termin';
+        selA = selB = null; form.reset();
+        return load().then(function () { paint(); summary(); showDone(res.data); });
+      })
+      .catch(function () { fail('Nema veze s poslužiteljem. Provjerite internet i pokušajte ponovno.'); });
+  });
+
+  // Galerija
+  var strip = $('strip');
+  function slide(dir) { strip.scrollBy({ left: dir * strip.clientWidth * 0.8, behavior: 'smooth' }); }
+  $('gal-prev').addEventListener('click', function () { slide(-1); });
+  $('gal-next').addEventListener('click', function () { slide(1); });
+  strip.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); slide(-1); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); slide(1); }
+  });
+
+  load().then(function () {
+    var sel = $('f-guests');
+    for (var i = 1; i <= info.maxGuests; i++) { var o = document.createElement('option'); o.value = i; o.textContent = i; if (i === 2) o.selected = true; sel.appendChild(o); }
+    build(); paint(); summary();
+  }).catch(function () {
+    say('Kalendar se trenutno ne može učitati.', 'Osvježite stranicu ili nazovite domaćicu za slobodne termine.');
+  });
+})();
+</script>
+</body>
+</html>

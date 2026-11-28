@@ -1,0 +1,8 @@
+bin/
+obj/
+Data/
+publish/
+appsettings.Local.json
+.DS_Store
+.vs/
+*.user

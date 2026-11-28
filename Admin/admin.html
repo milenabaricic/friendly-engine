@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Rezervacije · Apartman Čičak</title>
+<style>
+:root { --bg:#f2f5f4; --surface:#fff; --ink:#0f2a33; --muted:#56696f; --line:#d3dcdb; --sea:#14607a; --sun:#b85a0e; --ok:#1c7a4a; --bad:#a3312b; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0b1c23; --surface:#132a33; --ink:#e8f0ef; --muted:#9cb0b5; --line:#29444e; --sea:#74c6de; --sun:#f6ab5e; --ok:#6fd49e; --bad:#f08a84; color-scheme: dark; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+main { max-width: 980px; margin: 0 auto; padding: 28px 16px 60px; }
+h1 { font-size: 28px; margin: 0 0 4px; letter-spacing: -0.01em; }
+h2 { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 32px 0 10px; }
+.sub { color: var(--muted); margin: 0; }
+.warn { background: color-mix(in srgb, var(--sun) 14%, transparent); border-left: 4px solid var(--sun); padding: 10px 14px; margin-top: 14px; border-radius: 4px; }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 18px; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; }
+.tile b { display: block; font-size: 30px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.tile span { color: var(--muted); font-size: 14px; }
+.res { background: var(--surface); border: 1px solid var(--line); border-left: 5px solid var(--line); border-radius: 6px; padding: 14px 16px; margin-bottom: 10px; display: grid; grid-template-columns: 1fr auto; gap: 10px 20px; align-items: start; }
+.res.pending { border-left-color: var(--sun); } .res.confirmed { border-left-color: var(--ok); }
+.res .dates { font-weight: 700; font-size: 18px; font-variant-numeric: tabular-nums; }
+.res .meta { color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
+.res .who { margin-top: 4px; overflow-wrap: anywhere; }
+.tag { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; border: 1.5px solid currentColor; margin-left: 8px; vertical-align: 2px; }
+.tag.pending { color: var(--sun); } .tag.confirmed { color: var(--ok); } .tag.closed { color: var(--muted); }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+button { font: inherit; font-weight: 600; border-radius: 999px; padding: 9px 16px; border: 1px solid var(--ink); background: var(--ink); color: var(--bg); cursor: pointer; }
+button.ghost { background: transparent; color: var(--ink); }
+button.danger { background: transparent; color: var(--bad); border-color: var(--bad); }
+button:disabled { opacity: .45; cursor: default; }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+form { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 16px; display: grid; grid-template-columns: repeat(4, 1fr) auto; gap: 12px; align-items: end; }
+label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; min-width: 0; }
+input { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); color: var(--ink); width: 100%; }
+#msg { min-height: 24px; margin-top: 12px; font-weight: 600; }
+.empty { color: var(--muted); }
+dialog { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); padding: 22px; max-width: 420px; }
+dialog::backdrop { background: rgba(0,0,0,.45); }
+dialog p { margin: 0 0 16px; }
+@media (max-width: 720px) { form { grid-template-columns: 1fr 1fr; } .res { grid-template-columns: 1fr; } .btns { justify-content: flex-start; } .tiles { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Rezervacije</h1>
+  <p class="sub">Apartman Čičak · kad uplata akontacije stigne, potvrdite rezervaciju i gost dobiva e-mail s potvrdom.</p>
+  <div id="warnings"></div>
+
+  <div class="tiles">
+    <div class="tile"><b id="n-pending">–</b><span>čeka uplatu</span></div>
+    <div class="tile"><b id="n-confirmed">–</b><span>potvrđeno, predstoji</span></div>
+    <div class="tile"><b id="n-nights">–</b><span>zauzetih noćenja</span></div>
+  </div>
+  <div id="msg" role="status"></div>
+
+  <h2>Čeka uplatu akontacije</h2>
+  <div id="list-pending"></div>
+
+  <h2>Potvrđene rezervacije</h2>
+  <div id="list-confirmed"></div>
+
+  <h2>Dodaj zauzeće ručno</h2>
+  <form id="manual">
+    <label for="m-arr">Dolazak<input id="m-arr" type="date" required></label>
+    <label for="m-dep">Odlazak<input id="m-dep" type="date" required></label>
+    <label for="m-name">Gost ili razlog<input id="m-name" type="text" maxlength="100" placeholder="npr. Booking, obitelj"></label>
+    <label for="m-phone">Telefon<input id="m-phone" type="text" maxlength="30"></label>
+    <button type="submit">Dodaj</button>
+  </form>
+  <p class="sub" style="margin-top:8px;font-size:14px">Za rezervacije dogovorene telefonom ili preko drugih portala. Termin se odmah zatvara u kalendaru, bez slanja e-pošte.</p>
+
+  <h2>Istekle i otkazane</h2>
+  <div id="list-closed"></div>
+</main>
+
+<dialog id="ask">
+  <p id="ask-text"></p>
+  <div class="btns">
+    <button type="button" class="ghost" id="ask-no">Odustani</button>
+    <button type="button" id="ask-yes">Potvrdi</button>
+  </div>
+</dialog>
+
+<script>
+(function () {
+  function $(id) { return document.getElementById(id); }
+  function el(tag, text, cls) { var e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+  function day(k) { var p = k.split('-'); return (+p[2]) + '. ' + (+p[1]) + '. ' + p[0] + '.'; }
+  var msg = $('msg');
+
+  function api(path, method, body) {
+    return fetch('/api/admin/' + path, {
+      method: method || 'GET',
+      headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'admin' },
+      body: body ? JSON.stringify(body) : undefined
+    }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || 'Radnja nije uspjela (' + r.status + ').'); return j; }); });
+  }
+
+  var dlg = $('ask'), pendingAction = null;
+  function ask(text, yesLabel, action) { $('ask-text').textContent = text; $('ask-yes').textContent = yesLabel; pendingAction = action; dlg.showModal(); }
+  $('ask-no').addEventListener('click', function () { dlg.close(); });
+  $('ask-yes').addEventListener('click', function () { dlg.close(); if (pendingAction) pendingAction(); });
+
+  function act(path, okText) {
+    msg.textContent = 'Spremam…';
+    api(path, 'POST').then(function () { msg.textContent = okText; return load(); }).catch(function (e) { msg.textContent = e.message; load(); });
+  }
+
+  function card(r) {
+    var closed = r.status === 'expired' || r.status === 'cancelled';
+    var box = el('div', null, 'res ' + r.status);
+    var left = el('div');
+    var dates = el('div', day(r.arrival) + ' – ' + day(r.departure), 'dates');
+    var label = { pending: 'čeka uplatu', confirmed: r.source === 'manual' ? 'ručni unos' : 'potvrđeno', expired: 'isteklo', cancelled: 'otkazano' }[r.status];
+    dates.appendChild(el('span', label, 'tag ' + (closed ? 'closed' : r.status)));
+    left.appendChild(dates);
+    var who = [r.name]; if (r.phone) who.push(r.phone); if (r.email) who.push(r.email); if (r.guests) who.push(r.guests + ' os.');
+    left.appendChild(el('div', who.join(' · '), 'who'));
+    var meta = [r.code, r.nights + ' noć.', 'ukupno ' + r.total + ' €'];
+    if (r.source === 'web') meta.push('akontacija ' + r.deposit + ' €');
+    if (r.status === 'pending' && r.payBy) meta.push('rok uplate ' + r.payBy);
+    meta.push('uneseno ' + r.created);
+    left.appendChild(el('div', meta.join(' · '), 'meta'));
+    if (r.note) left.appendChild(el('div', 'Napomena: ' + r.note, 'meta'));
+    box.appendChild(left);
+
+    var btns = el('div', null, 'btns');
+    if (r.status === 'pending') {
+      var ok = el('button', 'Uplata stigla, potvrdi'); ok.type = 'button';
+      ok.addEventListener('click', function () {
+        ask('Potvrditi rezervaciju ' + r.code + ' (' + r.name + ')? Gost će dobiti e-mail da je akontacija od ' + r.deposit + ' € stigla.', 'Potvrdi rezervaciju',
+          function () { act('reservations/' + r.id + '/confirm', 'Rezervacija ' + r.code + ' je potvrđena.'); });
+      });
+      btns.appendChild(ok);
+    }
+    if (!closed) {
+      var no = el('button', 'Otkaži', 'danger'); no.type = 'button';
+      no.addEventListener('click', function () {
+        ask('Otkazati rezervaciju ' + r.code + ' (' + r.name + ')? Termin se oslobađa' + (r.email ? ', a gost dobiva e-mail o otkazivanju.' : '.'), 'Otkaži rezervaciju',
+          function () { act('reservations/' + r.id + '/cancel', 'Rezervacija ' + r.code + ' je otkazana.'); });
+      });
+      btns.appendChild(no);
+    }
+    box.appendChild(btns);
+    return box;
+  }
+
+  function fill(id, rows, empty) {
+    var box = $(id); box.textContent = '';
+    if (!rows.length) { box.appendChild(el('p', empty, 'empty')); return; }
+    rows.forEach(function (r) { box.appendChild(card(r)); });
+  }
+
+  function load() {
+    return api('reservations').then(function (d) {
+      var today = new Date(); var t = today.getFullYear() + '-' + ('0' + (today.getMonth() + 1)).slice(-2) + '-' + ('0' + today.getDate()).slice(-2);
+      var all = d.reservations;
+      var pending = all.filter(function (r) { return r.status === 'pending'; });
+      var confirmed = all.filter(function (r) { return r.status === 'confirmed' && r.departure >= t; });
+      var closed = all.filter(function (r) { return r.status === 'expired' || r.status === 'cancelled'; }).reverse();
+      $('n-pending').textContent = pending.length;
+      $('n-confirmed').textContent = confirmed.length;
+      $('n-nights').textContent = pending.concat(confirmed).reduce(function (s, r) { return s + r.nights; }, 0);
+      fill('list-pending', pending, 'Nema rezervacija koje čekaju uplatu.');
+      fill('list-confirmed', confirmed, 'Još nema potvrđenih rezervacija.');
+      fill('list-closed', closed, 'Nema isteklih ni otkazanih rezervacija.');
+      var w = $('warnings'); w.textContent = '';
+      if (!d.bookingEnabled) w.appendChild(el('div', 'Online rezervacije su isključene: u appsettings.json nedostaju IBAN i primatelj uplate.', 'warn'));
+      if (!d.smtp) w.appendChild(el('div', 'E-pošta se ne šalje: SMTP nije postavljen. Poruke se spremaju u mapu Data/outbox.', 'warn'));
+      if (!d.hostEmail) w.appendChild(el('div', 'Nije upisan e-mail domaćice (HostEmail), pa obavijesti o novim rezervacijama ne stižu.', 'warn'));
+    });
+  }
+
+  $('manual').addEventListener('submit', function (e) {
+    e.preventDefault();
+    msg.textContent = 'Spremam…';
+    api('reservations', 'POST', { arrival: $('m-arr').value, departure: $('m-dep').value, name: $('m-name').value, phone: $('m-phone').value })
+      .then(function () { msg.textContent = 'Zauzeće je dodano.'; e.target.reset(); return load(); })
+      .catch(function (er) { msg.textContent = er.message; });
+  });
+
+  load().catch(function (e) { msg.textContent = e.message; });
+  setInterval(function () { if (!dlg.open) load().catch(function () {}); }, 60000);
+})();
+</script>
+</body>
+</html>
