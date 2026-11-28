@@ -114,7 +114,7 @@ h3.small { font-family: var(--body); font-size: 13px; letter-spacing: .14em; tex
 .strip figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
 
 /* Season board */
-.board { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; margin-top: 28px; }
+.board { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; margin-top: 28px; }
 .months { display: grid; grid-template-columns: repeat(4, 1fr); }
 .month { padding: 20px 18px 22px; min-width: 0; }
 .month + .month { border-left: 1px solid var(--line); }
@@ -137,6 +137,13 @@ h3.small { font-family: var(--body); font-size: 13px; letter-spacing: .14em; tex
 .day.past:hover { border-color: transparent; }
 .day.in { background: color-mix(in srgb, var(--sea) 18%, transparent); border-radius: 0; }
 .day.end { background: var(--sea); color: var(--sea-ink); font-weight: 700; text-decoration: none; }
+.day.can { border-color: var(--sea); font-weight: 600; }
+.day.must { cursor: not-allowed; }
+.day.dim { opacity: .38; }
+.day.dim:hover { border-color: transparent; }
+.tip { position: absolute; z-index: 6; width: max-content; max-width: 230px; background: var(--ink); color: var(--bg); font-size: 14px; line-height: 1.3; padding: 8px 11px; border-radius: 6px; pointer-events: none; transform: translate(-50%, calc(-100% - 9px)); box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+.tip::after { content: ""; position: absolute; left: var(--arrow, 50%); top: 100%; margin-left: -6px; border: 6px solid transparent; border-top-color: var(--ink); }
+.sw.c { border: 2px solid var(--sea); }
 .day.anchor { outline: 3px solid var(--sun); outline-offset: -1px; }
 .board-foot { border-top: 1px solid var(--line); padding: 18px; display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: center; justify-content: space-between; }
 .legend { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; color: var(--muted); }
@@ -145,6 +152,8 @@ h3.small { font-family: var(--body); font-size: 13px; letter-spacing: .14em; tex
 .sw.b { background: repeating-linear-gradient(135deg, var(--line) 0 3px, transparent 3px 7px); }
 .sw.s { background: var(--sea); border-color: var(--sea); }
 .stay { display: grid; grid-template-columns: 1fr auto; gap: 16px 28px; align-items: center; background: var(--sun-soft); border-radius: 6px; padding: 20px 22px; margin-top: 16px; }
+/* Sažetak odabira ostaje pri dnu zaslona dok je kalendar na vidiku. */
+.stay { position: sticky; bottom: 10px; z-index: 5; box-shadow: 0 8px 28px rgba(0,0,0,.2); }
 .stay .msg { font-size: 18px; }
 .stay .msg strong { font-family: var(--display); font-size: 26px; font-stretch: 85%; }
 .stay .hint { color: var(--muted); font-size: 15px; margin-top: 4px; }
@@ -199,6 +208,13 @@ footer { margin-top: 72px; border-top: 1px solid var(--line); padding: 24px 0 40
   .facts div:nth-child(3) { padding-left: 0; border-left: 0; }
   .facts div:nth-child(n+3) { border-top: 1px solid var(--line); }
   .stay, .fields { grid-template-columns: 1fr; }
+  .stay { grid-template-columns: 1fr auto; align-items: start; padding: 12px 14px; gap: 10px; bottom: 8px; }
+  .stay .actions { flex-direction: column; align-items: stretch; }
+  .stay .msg { font-size: 16px; }
+  .stay .msg strong { font-size: 20px; }
+  .stay .hint { font-size: 14px; }
+  .stay .btn { padding: 7px 12px; font-size: 14px; }
+  .stay .btn:disabled { display: none; }
   .day { font-size: 15px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
@@ -279,11 +295,13 @@ footer { margin-top: 72px; border-top: 1px solid var(--line); padding: 24px 0 40
 
     <div class="board">
       <div class="months" id="months"></div>
+      <div class="tip" id="tip" role="status" hidden></div>
       <div class="board-foot">
         <div class="legend">
           <span><i class="sw"></i>slobodno</span>
           <span><i class="sw b"></i>zauzeto</span>
           <span><i class="sw s"></i>vaš odabir</span>
+          <span><i class="sw c"></i>mogući odlazak</span>
         </div>
       </div>
     </div>
@@ -294,7 +312,8 @@ footer { margin-top: 72px; border-top: 1px solid var(--line); padding: 24px 0 40
         <div class="hint" id="stay-hint">Akontacija je iznos jednog noćenja, ostatak se plaća pri dolasku.</div>
       </div>
       <div class="actions">
-        <button type="button" class="btn ghost" id="clear" disabled>Poništi odabir</button>
+        <button type="button" class="btn" id="go" hidden>Nastavi</button>
+        <button type="button" class="btn ghost" id="clear" disabled aria-label="Poništi odabir">Poništi</button>
       </div>
     </div>
 
@@ -356,7 +375,7 @@ footer { margin-top: 72px; border-top: 1px solid var(--line); padding: 24px 0 40
   var MONTHS = { 1: ['Siječanj', 'siječnja'], 2: ['Veljača', 'veljače'], 3: ['Ožujak', 'ožujka'], 4: ['Travanj', 'travnja'], 5: ['Svibanj', 'svibnja'], 6: ['Lipanj', 'lipnja'], 7: ['Srpanj', 'srpnja'], 8: ['Kolovoz', 'kolovoza'], 9: ['Rujan', 'rujna'], 10: ['Listopad', 'listopada'], 11: ['Studeni', 'studenoga'], 12: ['Prosinac', 'prosinca'] };
   var DOW = ['P', 'U', 'S', 'Č', 'P', 'S', 'N'];
   var info = null, YEAR = 0, SEASON = [], byMonth = {}, booked = new Set(), firstDay = '';
-  var selA = null, selB = null;
+  var selA = null, selB = null, LAST = '';
 
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function key(y, m, d) { return y + '-' + pad(m) + '-' + pad(d); }
@@ -377,6 +396,8 @@ footer { margin-top: 72px; border-top: 1px solid var(--line); padding: 24px 0 40
     info = d; YEAR = d.year; firstDay = d.firstArrival; booked = new Set(d.booked);
     SEASON = d.months.map(function (m) { return { m: m.month, name: MONTHS[m.month][0], price: m.price }; });
     byMonth = {}; SEASON.forEach(function (s) { byMonth[s.m] = s; });
+    var lm = SEASON[SEASON.length - 1].m;
+    LAST = key(YEAR, lm, new Date(YEAR, lm, 0).getDate());
     $('year-label').textContent = YEAR + '.';
     $('min-note').textContent = d.minNights > 1 ? ' Najkraći boravak je ' + d.minNights + ' ' + nocenja(d.minNights) + '.' : '';
   }
@@ -407,13 +428,42 @@ footer { margin-top: 72px; border-top: 1px solid var(--line); padding: 24px 0 40
     });
   }
 
+  function addDays(k, n) { var p = parts(k); var dt = new Date(p.y, p.m - 1, p.d + n); return key(dt.getFullYear(), dt.getMonth() + 1, dt.getDate()); }
+  function inSeason(k) { var p = parts(k); return p.y === YEAR && !!byMonth[p.m]; }
+  // Zadnji mogući dan odlaska za dolazak a: prvi dan čija noć nije slobodna, najdalje zadnji dan kalendara.
+  function maxDeparture(a) { var k = a; while (!booked.has(k) && inSeason(k)) k = next(k); return k > LAST ? LAST : k; }
+  function minDeparture(a) { return addDays(a, info.minNights); }
+  function canStart(k) { return !booked.has(k) && k >= firstDay && minDeparture(k) <= maxDeparture(k); }
+  function minText() { return info.minNights + ' ' + nocenja(info.minNights); }
+
+  // Kratka poruka izravno na kalendaru, iznad dana koji je dodirnut.
+  var tipEl = $('tip'), tipTimer = null;
+  function tip(k, text) {
+    var b = monthsEl.querySelector('.day[data-k="' + k + '"]'), board = tipEl.parentNode;
+    if (!b) return;
+    var r = b.getBoundingClientRect(), br = board.getBoundingClientRect();
+    tipEl.textContent = text; tipEl.hidden = false;
+    var half = tipEl.offsetWidth / 2, center = r.left - br.left + r.width / 2;
+    var x = Math.max(half + 6, Math.min(br.width - half - 6, center));
+    tipEl.style.left = x + 'px'; tipEl.style.top = (r.top - br.top) + 'px';
+    tipEl.style.setProperty('--arrow', (half + center - x) + 'px');
+    clearTimeout(tipTimer); tipTimer = setTimeout(function () { tipEl.hidden = true; }, 4000);
+  }
+
   function paint() {
+    var choosing = !!selA && !selB;
+    var minDep = choosing ? minDeparture(selA) : '', maxDep = choosing ? maxDeparture(selA) : '';
     monthsEl.querySelectorAll('.day').forEach(function (b) {
       var k = b.dataset.k, isB = booked.has(k), past = k < firstDay;
       var end = k === selA || k === selB;
       var inside = selA && selB && k > selA && k < selB;
-      b.className = 'day' + (isB && !end ? ' booked' : '') + (past ? ' past' : '') + (end ? ' end' : '') + (inside ? ' in' : '');
-      b.setAttribute('aria-label', nice(k) + ' ' + YEAR + '., ' + (isB ? 'zauzeto' : past ? 'nije dostupno' : 'slobodno') + (end ? ', odabrano' : ''));
+      var must = choosing && k > selA && k < minDep;      // obavezni dio najkraćeg boravka
+      var can = choosing && k >= minDep && k <= maxDep;   // mogući dani odlaska
+      var dim = !past && !end && (choosing ? k > maxDep && !canStart(k) : !isB && !canStart(k));
+      b.className = 'day' + (isB && !end ? ' booked' : '') + (past ? ' past' : '') + (end ? ' end' : '')
+        + (inside || must ? ' in' : '') + (must ? ' must' : '') + (can ? ' can' : '') + (dim ? ' dim' : '');
+      var state = end ? 'odabrano' : must ? 'dio najkraćeg boravka' : can ? 'mogući odlazak' : isB ? 'zauzeto' : past ? 'nije dostupno' : dim ? 'nema dovoljno slobodnih noćenja' : 'slobodno';
+      b.setAttribute('aria-label', nice(k) + ' ' + YEAR + '., ' + state);
     });
   }
 
@@ -423,8 +473,13 @@ footer { margin-top: 72px; border-top: 1px solid var(--line); padding: 24px 0 40
     clearBtn.disabled = !selA;
     var ready = !!(selA && selB) && info.bookingEnabled;
     form.hidden = !ready;
-    if (!selA) return say('Odaberite dan dolaska.');
-    if (!selB) return say('Dolazak ' + nice(selA) + '. Sada odaberite dan odlaska.', info.minNights > 1 ? 'Najkraći boravak je ' + info.minNights + ' ' + nocenja(info.minNights) + '.' : '');
+    $('go').hidden = !ready;
+    if (!selA) return say('Odaberite dan dolaska.', info.minNights > 1 ? 'Najkraći boravak je ' + minText() + '. Akontacija je iznos jednog noćenja.' : '');
+    if (!selB) {
+      var from = minDeparture(selA), to = maxDeparture(selA);
+      return say('Dolazak ' + nice(selA) + '. Odaberite odlazak ' + (from === to ? nice(from) : 'od ' + nice(from) + (to < LAST ? ' do ' + nice(to) : '')) + '.',
+        'Obojeni dani su najkraći boravak od ' + minText() + '. Uokvireni dani su mogući odlazak.');
+    }
     var n = nights(selA, selB).length, deposit = byMonth[parts(selA).m].price;
     msg.textContent = '';
     msg.appendChild(document.createTextNode(nice(selA) + ' – ' + nice(selB) + ' ' + YEAR + '. · ' + n + ' ' + nocenja(n) + ' · '));
@@ -436,27 +491,25 @@ footer { margin-top: 72px; border-top: 1px solid var(--line); padding: 24px 0 40
   }
 
   function pick(k) {
-    if (k < firstDay) return;
+    if (k < firstDay) { tip(k, 'Rezervacija je moguća od ' + nice(firstDay) + '.'); return; }
     done.hidden = true; err.hidden = true;
-    if (selA && !selB && k > selA) {
-      if (nights(selA, k).some(function (n) { return booked.has(n); })) {
-        say('Između ' + nice(selA) + ' i ' + nice(k) + ' ima zauzetih dana.', 'Odaberite raniji odlazak ili drugi dan dolaska.');
-        return;
-      }
-      if (nights(selA, k).length < info.minNights) {
-        say('Najkraći boravak je ' + info.minNights + ' ' + nocenja(info.minNights) + '.', 'Dolazak ' + nice(selA) + '. Odaberite kasniji dan odlaska.');
-        return;
-      }
+    if (selA && !selB && k > selA && k <= maxDeparture(selA)) {
+      if (k < minDeparture(selA)) { tip(k, 'Najkraći boravak je ' + minText() + '. Odlazak je moguć od ' + nice(minDeparture(selA)) + '.'); return; }
       selB = k;
-    } else {
-      if (booked.has(k)) { say(nice(k) + ' je zauzet.', 'Odaberite slobodan dan za dolazak.'); return; }
-      selA = k; selB = null;
+      summary(); paint();
+      tip(k, nights(selA, selB).length + ' ' + nocenja(nights(selA, selB).length) + ' · ' + total(selA, selB) + ' €. Dodirnite Nastavi.');
+      return;
     }
+    if (booked.has(k)) { tip(k, 'Ovaj dan je zauzet.'); return; }
+    if (!canStart(k)) { tip(k, 'Od ovog dana nema ' + minText() + ' slobodnih zaredom.'); return; }
+    selA = k; selB = null;
     summary(); paint();
+    tip(k, 'Dolazak. Sada odaberite dan odlaska, najranije ' + nice(minDeparture(k)) + '.');
   }
 
   monthsEl.addEventListener('click', function (e) { var b = e.target.closest('.day'); if (b) pick(b.dataset.k); });
-  clearBtn.addEventListener('click', function () { selA = selB = null; summary(); paint(); });
+  clearBtn.addEventListener('click', function () { selA = selB = null; tipEl.hidden = true; summary(); paint(); });
+  $('go').addEventListener('click', function () { tipEl.hidden = true; form.scrollIntoView({ block: 'start' }); $('f-name').focus({ preventScroll: true }); });
 
   function fail(text) { err.textContent = text; err.hidden = false; sendBtn.disabled = false; sendBtn.textContent = 'Rezerviraj termin'; }
 
