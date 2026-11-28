@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Prijava · Apartman Čičak</title>
+<style>
+:root { --bg:#f2f5f4; --surface:#fff; --ink:#0f2a33; --muted:#56696f; --line:#d3dcdb; --sun:#b85a0e; --bad:#a3312b; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0b1c23; --surface:#132a33; --ink:#e8f0ef; --muted:#9cb0b5; --line:#29444e; --sun:#f6ab5e; --bad:#f08a84; color-scheme: dark; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+main { max-width: 380px; margin: 0 auto; padding: 14vh 16px 40px; }
+h1 { font-size: 26px; margin: 0 0 4px; }
+p { color: var(--muted); margin: 0 0 20px; }
+form { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 20px; display: grid; gap: 14px; }
+label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
+input { font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); color: var(--ink); width: 100%; }
+button { font: inherit; font-weight: 600; border-radius: 999px; padding: 11px 16px; border: 1px solid var(--ink); background: var(--ink); color: var(--bg); cursor: pointer; }
+input:focus-visible, button:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+.err { color: var(--bad); font-weight: 600; margin: 0; min-height: 0; }
+.err:empty { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Administracija</h1>
+  <p>Apartman Čičak · rezervacije</p>
+  <form method="post" action="admin.php?r=login">
+    <label for="password">Lozinka<input id="password" name="password" type="password" autocomplete="current-password" required autofocus></label>
+    <div class="err" role="alert">{{ERROR}}</div>
+    <button type="submit">Prijava</button>
+  </form>
+</main>
+</body>
+</html>

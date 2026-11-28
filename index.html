@@ -380,7 +380,7 @@ footer { margin-top: 72px; border-top: 1px solid var(--line); padding: 24px 0 40
     $('year-label').textContent = YEAR + '.';
   }
   function load() {
-    return fetch('api/availability', { cache: 'no-store' })
+    return fetch('api.php?r=availability', { cache: 'no-store' })
       .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
       .then(apply);
   }
@@ -489,7 +489,7 @@ footer { margin-top: 72px; border-top: 1px solid var(--line); padding: 24px 0 40
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email)) return fail('Upišite ispravnu e-mail adresu.');
     if (body.phone.length < 6) return fail('Upišite broj mobitela.');
     sendBtn.disabled = true; sendBtn.textContent = 'Šaljem…';
-    fetch('api/reservations', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+    fetch('api.php?r=reserve', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, status: r.status, data: j }; }); })
       .then(function (res) {
         if (!res.ok) {

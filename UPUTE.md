@@ -1,47 +1,58 @@
-# Apartman Čičak: stranica s rezervacijama
+# Apartman Čičak: postavljanje na web hosting (PHP)
 
-ASP.NET Core (.NET 9) aplikacija sa SQLite bazom. Poslužuje stranicu apartmana, kalendar iz baze, obrazac za rezervaciju, e-poruke i administraciju.
+Stranica s kalendarom, online rezervacijama, e-poštom i administracijom. Radi na običnom PHP hostingu (PHP 7.4 ili noviji, s uključenim `pdo_sqlite` i `openssl`). Bazu stvara sama.
 
-## Što treba upisati prije objave
+## 1. Popunite `config.php`
 
-Stvarni podaci idu u `appsettings.Local.json` (odjeljak `Apartman`), koji nije u git repozitoriju. Kopirajte `appsettings.Local.example.json` u `appsettings.Local.json` i popunite ga; njegove vrijednosti nadjačavaju `appsettings.json`.
+U datoteci su već IBAN, primatelj, e-mail domaćice i Gmail adresa za slanje. Još treba upisati:
 
-| Postavka | Čemu služi |
+| Postavka | Što upisati |
 | --- | --- |
-| `Iban`, `Recipient` | Račun i primatelj za akontaciju. Dok su prazni, online rezervacije su isključene. |
-| `HostEmail` | Adresa na koju domaćica dobiva obavijesti o novim i isteklim rezervacijama. Više adresa odvojite zarezom. |
-| `AdminPassword` | Lozinka za `/admin` (korisničko ime je `AdminUser`, zadano `admin`). Dok je prazna, administracija ne radi. |
-| `PublicUrl` | Javna adresa stranice, npr. `https://apartman-cicak.hr`. Koristi se za poveznice u e-porukama. |
-| `Smtp` | Poslužitelj za slanje e-pošte (`Host`, `Port`, `User`, `Password`, `From`). Dok je `Host` prazan, poruke se ne šalju nego spremaju u `Data/outbox`. |
+| `admin_password` | Lozinka za `admin.php`. Dok je prazna, administracija ne radi. |
+| `mail.password` | Gmail „lozinka aplikacije" za račun iz `mail.user`. |
+| `public_url` | Adresa stranice, npr. `https://apartman-cicak.com.hr` (bez kose crte na kraju). |
+| `cron_key` | Dugačak nasumičan niz, samo ako cron pokrećete preko adrese (korak 4). |
 
-Lozinke je sigurnije zadati varijablama okruženja nego u datoteci, npr. `Apartman__AdminPassword` i `Apartman__Smtp__Password`.
+## 2. Prenesite datoteke
 
-Ostale postavke: `Prices` (mjesec → cijena noćenja), `PayDays` (rok uplate akontacije, zadano 3 dana), `MinLeadDays` (najraniji dolazak, zadano za 2 dana), `ArrivalReminderDays` (podsjetnik pred dolazak, zadano 3 dana), `MaxGuests`.
+Sav sadržaj ove mape prenesite u `public_html` (File Manager ili FTP), uključujući skrivene datoteke `.htaccess` i mapu `lib`. `UPUTE.md` i `config.example.php` ne morate prenositi.
+
+Baza se sama stvara u mapi `apartman-cicak-podaci` pokraj `public_html`, do koje preglednik ne može doći. Tu mapu uključite u sigurnosne kopije i ne brišite je pri novom prijenosu.
+
+## 3. Uključite HTTPS
+
+Kad SSL certifikat bude aktivan (u cPanelu obično besplatan Let's Encrypt), u `.htaccess` uklonite znak `#` s tri označena retka. HTTPS je obavezan jer se preko stranice šalju lozinka administracije i podaci gostiju.
+
+## 4. Postavite cron zadatak
+
+Podsjetnici i istek neplaćenih rezervacija trebaju redovito pokretanje. U cPanelu otvorite **Cron Jobs** i dodajte zadatak svakih 15 minuta (`*/15 * * * *`):
+
+```
+php /home/KORISNIK/public_html/cron.php
+```
+
+`KORISNIK` zamijenite svojim korisničkim imenom na hostingu. Ako hosting dopušta samo pozive preko adrese, upišite `cron_key` u `config.php` i koristite:
+
+```
+curl -s "https://VASA-DOMENA/cron.php?key=VAS_KLJUC"
+```
+
+Bez crona stranica obradu pokreće sama kad je netko posjeti, najviše jednom u 10 minuta. To je rezerva, ne zamjena: bez posjeta nema ni podsjetnika.
+
+## 5. Provjerite
+
+1. Otvorite stranicu i napravite probnu rezervaciju na svoju e-mail adresu.
+2. Trebaju stići poruka gostu i obavijest domaćici.
+3. Na `admin.php` se prijavite, potvrdite uplatu pa otkažite probnu rezervaciju.
+
+Ako poruke ne stižu, na `admin.php` se pri vrhu ispisuje zadnja greška slanja. Neki hostinzi blokiraju spajanje na vanjske mail poslužitelje poput Gmaila. Tada na hostingu otvorite e-mail adresu na svojoj domeni i u `config.php` postavite `'mode' => 'mail'` te tu adresu u `mail.from`.
 
 ## Kako radi
 
-1. Gost u kalendaru odabere dolazak i odlazak, upiše podatke i pošalje. Termin se odmah zatvara u kalendaru.
-2. Gost i domaćica dobivaju e-mail. Gostu stižu podaci za uplatu akontacije (cijena prvog noćenja) i rok.
-3. Dan prije isteka roka gost dobiva podsjetnik. Ako se uplata ne potvrdi do roka, rezervacija istječe i termin se sam oslobađa.
-4. Kad uplata stigne, domaćica na `/admin` klikne **Uplata stigla, potvrdi**. Gost dobiva potvrdu rezervacije.
+1. Gost odabere dolazak i odlazak, upiše podatke i pošalje. Termin se odmah zatvara u kalendaru.
+2. Gost dobiva podatke za uplatu akontacije (cijena prvog noćenja) i rok; domaćica dobiva obavijest.
+3. Dan prije isteka roka gost dobiva podsjetnik. Ako uplata nije potvrđena do roka, rezervacija istječe i termin se oslobađa.
+4. Kad uplata stigne, domaćica na `admin.php` klikne **Uplata stigla, potvrdi** i gost dobiva potvrdu.
 5. Nekoliko dana prije dolaska gost dobiva podsjetnik s adresom i ostatkom za platiti.
 
-Na `/admin` se mogu i ručno dodati zauzeća (telefon, drugi portali) te otkazati rezervacije.
-
-## Pokretanje
-
-Lokalna proba (probni podaci iz `appsettings.Development.json`, baza `Data/proba.db`):
-
-```bash
-dotnet run --no-launch-profile -- --environment Development --urls http://localhost:5080
-```
-
-Objava na poslužitelj:
-
-```bash
-dotnet publish -c Release -o publish
-```
-
-Mapu `publish` kopirajte na poslužitelj s instaliranim ASP.NET Core 9 runtimeom i pokrenite `dotnet Rezervacije.dll` iza HTTPS reverse proxyja (nginx, Caddy, IIS). HTTPS je obavezan jer se lozinka administracije šalje pri svakom zahtjevu.
-
-Baza je jedna datoteka, `Data/rezervacije.db`. Nju redovito kopirajte kao sigurnosnu kopiju i nemojte je prebrisati pri novoj objavi.
+Cijene, rokovi i broj gostiju mijenjaju se u `config.php`.

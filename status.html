@@ -44,7 +44,7 @@ p { margin: 14px 0 0; }
   function el(tag, text, cls) { var e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; }
   function list(rows) { var dl = document.createElement('dl'); rows.forEach(function (r) { dl.appendChild(el('dt', r[0])); dl.appendChild(el('dd', r[1])); }); return dl; }
 
-  fetch('api/reservations/' + encodeURIComponent(code), { cache: 'no-store' })
+  fetch('api.php?r=status&kod=' + encodeURIComponent(code), { cache: 'no-store' })
     .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, data: j }; }); })
     .then(function (res) {
       if (!res.ok) { lead.textContent = res.data.error || 'Rezervacija nije pronađena.'; return; }

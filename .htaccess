@@ -1,0 +1,11 @@
+Options -Indexes
+
+# Postavke, baza i upute nisu za preglednik.
+<FilesMatch "^(config(\.example)?\.php|.*\.sqlite|.*\.md|\.gitignore)$">
+  Require all denied
+</FilesMatch>
+
+# Kad SSL certifikat bude aktivan, uklonite znak # s tri retka ispod da sve ide preko HTTPS-a.
+#RewriteEngine On
+#RewriteCond %{HTTPS} !=on
+#RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]

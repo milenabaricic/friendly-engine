@@ -1,8 +1,4 @@
-bin/
-obj/
-Data/
-publish/
-appsettings.Local.json
+config.php
+privatno/
+*.sqlite
 .DS_Store
-.vs/
-*.user
