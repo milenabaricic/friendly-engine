@@ -275,7 +275,7 @@ footer { margin-top: 72px; border-top: 1px solid var(--line); padding: 24px 0 40
 <div class="wrap">
   <section id="kalendar">
     <h2>Cijene i slobodni termini</h2>
-    <p class="lede">Sezona <span id="year-label"></span>. Cijena je po noćenju za cijeli apartman. Kliknite dan dolaska pa dan odlaska, upišite podatke i termin je rezerviran. Rezervacija je potvrđena kad uplatite akontaciju u iznosu jednog noćenja.</p>
+    <p class="lede">Sezona <span id="year-label"></span>. Cijena je po noćenju za cijeli apartman.<span id="min-note"></span> Kliknite dan dolaska pa dan odlaska, upišite podatke i termin je rezerviran. Rezervacija je potvrđena kad uplatite akontaciju u iznosu jednog noćenja.</p>
 
     <div class="board">
       <div class="months" id="months"></div>
@@ -378,6 +378,7 @@ footer { margin-top: 72px; border-top: 1px solid var(--line); padding: 24px 0 40
     SEASON = d.months.map(function (m) { return { m: m.month, name: MONTHS[m.month][0], price: m.price }; });
     byMonth = {}; SEASON.forEach(function (s) { byMonth[s.m] = s; });
     $('year-label').textContent = YEAR + '.';
+    $('min-note').textContent = d.minNights > 1 ? ' Najkraći boravak je ' + d.minNights + ' ' + nocenja(d.minNights) + '.' : '';
   }
   function load() {
     return fetch('api.php?r=availability', { cache: 'no-store' })
@@ -423,7 +424,7 @@ footer { margin-top: 72px; border-top: 1px solid var(--line); padding: 24px 0 40
     var ready = !!(selA && selB) && info.bookingEnabled;
     form.hidden = !ready;
     if (!selA) return say('Odaberite dan dolaska.');
-    if (!selB) return say('Dolazak ' + nice(selA) + '. Sada odaberite dan odlaska.');
+    if (!selB) return say('Dolazak ' + nice(selA) + '. Sada odaberite dan odlaska.', info.minNights > 1 ? 'Najkraći boravak je ' + info.minNights + ' ' + nocenja(info.minNights) + '.' : '');
     var n = nights(selA, selB).length, deposit = byMonth[parts(selA).m].price;
     msg.textContent = '';
     msg.appendChild(document.createTextNode(nice(selA) + ' – ' + nice(selB) + ' ' + YEAR + '. · ' + n + ' ' + nocenja(n) + ' · '));
@@ -440,6 +441,10 @@ footer { margin-top: 72px; border-top: 1px solid var(--line); padding: 24px 0 40
     if (selA && !selB && k > selA) {
       if (nights(selA, k).some(function (n) { return booked.has(n); })) {
         say('Između ' + nice(selA) + ' i ' + nice(k) + ' ima zauzetih dana.', 'Odaberite raniji odlazak ili drugi dan dolaska.');
+        return;
+      }
+      if (nights(selA, k).length < info.minNights) {
+        say('Najkraći boravak je ' + info.minNights + ' ' + nocenja(info.minNights) + '.', 'Dolazak ' + nice(selA) + '. Odaberite kasniji dan odlaska.');
         return;
       }
       selB = k;

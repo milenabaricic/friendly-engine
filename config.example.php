@@ -27,6 +27,7 @@ return [
     'prices' => [6 => 80, 7 => 115, 8 => 115, 9 => 80],
     'max_guests' => 4,
     'min_lead_days' => 2,          // najraniji dolazak: za koliko dana od rezervacije
+    'min_nights' => 5,             // najkraći boravak (broj noćenja)
     'pay_days' => 3,               // rok za uplatu akontacije
     'arrival_reminder_days' => 3,  // podsjetnik gostu toliko dana prije dolaska
 

@@ -30,6 +30,7 @@ function cfg(?string $key = null)
             'prices' => [6 => 80, 7 => 115, 8 => 115, 9 => 80],
             'max_guests' => 4,
             'min_lead_days' => 2,
+            'min_nights' => 5,
             'pay_days' => 3,
             'arrival_reminder_days' => 3,
             'mail' => ['mode' => 'log', 'host' => '', 'port' => 587, 'user' => '', 'password' => '', 'from' => '', 'bcc' => ''],
@@ -259,6 +260,7 @@ function availability(): array
         'months' => $months,
         'booked' => array_keys($booked),
         'maxGuests' => (int) cfg('max_guests'),
+        'minNights' => max(1, (int) cfg('min_nights')),
         'payDays' => (int) cfg('pay_days'),
         'bookingEnabled' => booking_enabled(),
     ];
@@ -302,6 +304,8 @@ function create_booking(array $in, string $baseUrl): array
     $first = add_days($today, (int) cfg('min_lead_days'));
     if ($arr < $first) return fail('Dolazak je moguć najranije ' . day_hr($first));
     $nights = (int) round((strtotime($dep . ' 12:00') - strtotime($arr . ' 12:00')) / 86400);
+    $min = max(1, (int) cfg('min_nights'));
+    if ($nights < $min) return fail('Najkraći boravak je ' . $min . ' noćenja.');
     if ($nights > 60) return fail('Najdulji boravak je 60 noćenja.');
     $year = season_year($today);
     $total = 0;
