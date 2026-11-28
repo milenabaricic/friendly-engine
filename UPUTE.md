@@ -11,6 +11,7 @@ U datoteci su već IBAN, primatelj, e-mail domaćice i Gmail adresa za slanje. J
 | `admin_password` | Lozinka za `admin.php`. Dok je prazna, administracija ne radi. |
 | `mail.password` | Gmail „lozinka aplikacije" za račun iz `mail.user`. |
 | `public_url` | Adresa stranice, npr. `https://apartman-cicak.com.hr` (bez kose crte na kraju). |
+| `mail.bcc` | Nije obavezno: adresa koja dobiva skrivenu kopiju svake poslane poruke. Više adresa odvojite zarezom. |
 | `cron_key` | Dugačak nasumičan niz, samo ako cron pokrećete preko adrese (korak 4). |
 
 ## 2. Prenesite datoteke

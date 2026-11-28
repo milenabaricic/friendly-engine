@@ -32,7 +32,7 @@ function cfg(?string $key = null)
             'min_lead_days' => 2,
             'pay_days' => 3,
             'arrival_reminder_days' => 3,
-            'mail' => ['mode' => 'log', 'host' => '', 'port' => 587, 'user' => '', 'password' => '', 'from' => ''],
+            'mail' => ['mode' => 'log', 'host' => '', 'port' => 587, 'user' => '', 'password' => '', 'from' => '', 'bcc' => ''],
         ];
         // APARTMAN_CONFIG omogućuje probu s drugom datotekom postavki.
         $file = getenv('APARTMAN_CONFIG') ?: dirname(__DIR__) . '/config.php';
@@ -577,6 +577,18 @@ function header_word(string $s): string
     return '=?UTF-8?B?' . base64_encode(str_replace(["\r", "\n"], ' ', $s)) . '?=';
 }
 
+/** Adrese skrivene kopije (mail.bcc) koje dobivaju svaku poslanu poruku; bez adrese kojoj se već šalje. */
+function mail_bcc(string $to): array
+{
+    $out = [];
+    foreach (preg_split('/[,;]/', (string) (cfg('mail')['bcc'] ?? '')) as $one) {
+        $one = trim($one);
+        if ($one === '' || has_control($one) || !filter_var($one, FILTER_VALIDATE_EMAIL)) continue;
+        if (strcasecmp($one, $to) !== 0 && !in_array($one, $out, true)) $out[] = $one;
+    }
+    return $out;
+}
+
 function deliver_mail(string $to, string $subject, string $body): void
 {
     $m = cfg('mail');
@@ -586,12 +598,14 @@ function deliver_mail(string $to, string $subject, string $body): void
     } elseif ($mode === 'mail') {
         $from = mail_from();
         $headers = 'From: ' . header_word((string) cfg('name')) . ' <' . $from . ">\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64";
+        $bcc = mail_bcc($to);
+        if ($bcc) $headers .= "\r\nBcc: " . implode(', ', $bcc);
         if (!mail($to, header_word($subject), chunk_split(base64_encode($body)), $headers, '-f' . $from)) throw new RuntimeException('mail() nije prihvatio poruku.');
     } else {
         // 'log': ništa se ne šalje, poruka se sprema u mapu outbox (za probu).
         $dir = data_dir() . '/outbox';
         if (!is_dir($dir)) mkdir($dir, 0700, true);
-        file_put_contents($dir . '/' . date('Ymd-His') . '-' . bin2hex(random_bytes(4)) . '.txt', "Za: $to\nPredmet: $subject\n\n$body\n");
+        file_put_contents($dir . '/' . date('Ymd-His') . '-' . bin2hex(random_bytes(4)) . '.txt', "Za: $to\n" . (mail_bcc($to) ? 'Skrivena kopija: ' . implode(', ', mail_bcc($to)) . "\n" : '') . "Predmet: $subject\n\n$body\n");
     }
 }
 
@@ -632,6 +646,8 @@ function smtp_send(array $m, string $to, string $subject, string $body): void
         }
         $cmd('MAIL FROM:<' . $from . '>', [250]);
         $cmd('RCPT TO:<' . $to . '>', [250, 251]);
+        // Skrivena kopija: dodatni primatelji koji se ne navode u zaglavlju poruke.
+        foreach (mail_bcc($to) as $bcc) $cmd('RCPT TO:<' . $bcc . '>', [250, 251]);
         $cmd('DATA', [354]);
         $domain = substr((string) strrchr($from, '@'), 1) ?: 'localhost';
         $data = 'Date: ' . date('r') . "\r\n"

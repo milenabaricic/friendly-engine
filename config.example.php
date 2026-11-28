@@ -38,5 +38,7 @@ return [
         'user' => '',
         'password' => '',
         'from' => '',
+        // Skrivena kopija svake poslane poruke (npr. za arhivu). Više adresa odvojite zarezom.
+        'bcc' => '',
     ],
 ];
